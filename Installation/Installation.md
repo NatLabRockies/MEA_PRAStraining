@@ -59,3 +59,38 @@ Install is complete!
     ```julia
     ] add PRAS#main
     ```
+
+### Step 4 (Optional) : Install  constituent `PRAS.jl` packages
+The step above installs all the PRAS packages part of the PRAS monorepo. Optionally, you can install individual packages based on your usecase
+
+1. You need to serialize a system to disk/ deserialize a system from disk and want to perform resource adequacy analysis.
+```julia
+] add PRASCore, PRASFiles
+```
+
+2. You want to perform resource adequacy analysis and have all the system representation in memory
+```julia
+] add PRASCore
+```
+
+### Step 5: Install `SiennaPRASInterface.jl`
+
+Install the latest stable release of `SiennaPRASInterface.jl` using the
+[Julia package manager](https://docs.julialang.org/en/v1/stdlib/Pkg/#Pkg) with:
+
+```julia
+] add SiennaPRASInterface
+```
+Once you type `]`, you will see the prompt change color as it activates the Julia package
+manager. This command may take a few minutes to download the packages and compile them.
+
+Press the delete or backspace key to return to the REPL. 
+
+Install is complete!
+
+!!! note "Alternate"
+    To use the current development version instead, "checkout" the main branch of this package with:
+
+    ```julia
+    ] add SiennaPRASInterface#main
+    ```
