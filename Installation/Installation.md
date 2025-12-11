@@ -1,4 +1,4 @@
-# Session 1 : Installation of PRAS.jl & SiennPRASInterface.jl
+# Session 1 : Installation of PRAS.jl & SiennaPRASInterface.jl
 
 ## About
 
@@ -89,8 +89,8 @@ Press the delete or backspace key to return to the REPL.
 Install is complete!
 
 !!! note "Alternate"
-    To use the current development version instead, "checkout" the main branch of this package with:
+To use the current development version instead, "checkout" the main branch of this package with:
 
-    ```julia
-    ] add SiennaPRASInterface#main
-    ```
+```julia
+] add SiennaPRASInterface#main
+```
