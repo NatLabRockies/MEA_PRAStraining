@@ -1,0 +1,4 @@
+[deps]
+PowerSystemCaseBuilder = "f00506e0-b84f-492a-93c2-c0a9afc4364e"
+PowerSystems = "bcd98974-b02a-5e2f-9ee0-a103f5c450dd"
+SiennaPRASInterface = "4b496c86-8d00-441d-b504-079c710e0aa7"
