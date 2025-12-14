@@ -87,3 +87,4 @@ pras_sys_with_stor_default_transition_probabilities = SPI.generate_pras_system(s
 # You can also define time series names of outage and recovery probability for all component types.
 # max_active_power for ThermalGen and RenewableGen
 # Besides max_active_power for HydroTurbine you can also define inflow and storage_capacity for HydroReservoir
+
