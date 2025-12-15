@@ -1,0 +1,52 @@
+{
+    "name": "MD_VA_WV",
+    "description": "",
+    "frequency": 60,
+    "time_series_resolutions_milliseconds": [
+        3600000
+    ],
+    "component_counts": [
+        {
+            "type": "ACBus",
+            "count": 1
+        },
+        {
+            "type": "EnergyReservoirStorage",
+            "count": 10
+        },
+        {
+            "type": "HydroDispatch",
+            "count": 126
+        },
+        {
+            "type": "RenewableDispatch",
+            "count": 318
+        },
+        {
+            "type": "RenewableNonDispatch",
+            "count": 111
+        },
+        {
+            "type": "Source",
+            "count": 14
+        },
+        {
+            "type": "StandardLoad",
+            "count": 8
+        },
+        {
+            "type": "ThermalMultiStart",
+            "count": 72
+        },
+        {
+            "type": "ThermalStandard",
+            "count": 573
+        }
+    ],
+    "time_series_counts": [
+        {
+            "type": "SingleTimeSeries",
+            "count": 563
+        }
+    ]
+}
