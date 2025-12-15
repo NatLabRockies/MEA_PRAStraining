@@ -9,7 +9,7 @@
 
 ## Install PRAS.jl
 
-PowerSystems.jl is a command line tool written in the Julia programming language. To install:
+PRAS is a command line tool written in the Julia programming language. To install:
 
 ### Step 1: Install Julia
 
