@@ -113,7 +113,7 @@ rts_gmlc.generators = rts_gmlc_modified.generators
 
 ## Step 5: Basic RA Analysis with PRAS
 
-Let's perform a resource adequacy analysis using Sequential Monte Carlo simulation:
+Let's perform a resource adequacy analysis using a Sequential Monte Carlo simulation. A Sequential Monte Carlo method simulates the chronological evolution of the system, tracking individual unit-level outage states and the state of charge of energy-limited resources. While the level of operational detail represented here is simplified compared to production cost models, it captures many key dynamics necessary for accurate resource adequacy assessment, and runs much faster than a full production cost simulation. Hence we can run a large number of samples analyze many system scenarios. More information on the Sequential Monte Carlo method used in PRAS can be found in the [PRAS Simulation documentation](https://nrel.github.io/PRAS/stable/PRAS/simulations/).
 
 ```@repl pras
 # Define Monte Carlo specifications
@@ -138,6 +138,8 @@ Key metrics:
 - **EUE** (Expected Unserved Energy): Total energy not served
 - **NEUE** (Normalized Expected Unserved Energy): EUE normalized by total load
 - **LOLE** (Loss of Load Expectation): Expected hours with unserved energy
+
+You can find more details about these metrics in the [PRAS RA documentation](https://nrel.github.io/PRAS/stable/resourceadequacy/) and this [EPRI report](https://www.epri.com/research/products/000000003002023230).
 
 ## Step 6: Impact of Sample Size
 
