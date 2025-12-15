@@ -1,11 +1,156 @@
 # ----------------------------------------------
 # Part - 1: Using PRAS
 # ----------------------------------------------
-using PRAS
+import PRAS
 
 # Introduction
 # In this script, we will use the PRAS.jl package and explore,
 # 1) PRAS SystemModel.
 # 2) Performing RA analysis using PRAS.
+
+# Step 1: Explore the components of SystemModel - using Julia help to explore PRAS documentation
+?PRAS.SystemModel
+
+# Collections
+?PRAS.Regions
+?PRAS.Interfaces
+
+# Assets
+?PRAS.Generators
+?PRAS.Storages
+?PRAS.GeneratorStorages
+?PRAS.Lines
+
+
+# Step 2 : Load PRAS SystemModel from PRASFiles
+rts_gmlc = PRAS.rts_gmlc();
+
+# Step 3: Explore PRAS SystemModel
+rts_gmlc.regions
+
+rts_gmlc.generators
+rts_gmlc.region_gen_idxs
+
+rts_gmlc.lines
+rts_gmlc.interface_line_idxs
+rts_gmlc.interfaces
+
+# Step 4: Modify PRAS SystemModel - Immutable & Mutable structs
+rts_gmlc_modified = deepcopy(rts_gmlc)
+rts_gmlc_modified.generators.capacity[1,:] .*= 1.5  # Increase capacity of first generator by 50%
+
+# This operation is not allowed.
+rts_gmlc.generators = rts_gmlc_modified.generators
+
+
+# Step 5: Perform RA analysis using PRAS
+# Define MonteCarlo specifications
+monte_carlo_specs = PRAS.SequentialMonteCarlo(threaded = true, seed = 1, samples = 10)
+shortfall, = PRAS.assess(
+    rts_gmlc,
+    monte_carlo_specs,
+    PRAS.Shortfall(),
+)
+
+base_eue = PRAS.EUE(shortfall)
+base_neue = PRAS.NEUE(shortfall)
+base_lole = PRAS.LOLE(shortfall)
+
+# Step 6: Change MonteCarlo specifications (samples) and perform RA analysis again
+monte_carlo_specs = PRAS.SequentialMonteCarlo(threaded = true, seed = 1, samples = 10000)
+
+shortfall, = PRAS.assess(
+    rts_gmlc,
+    monte_carlo_specs,
+    PRAS.Shortfall(),
+)
+
+more_sample_eue = PRAS.EUE(shortfall)
+more_sample_neue = PRAS.NEUE(shortfall)
+more_sample_lole = PRAS.LOLE(shortfall)
+
+# Step 7: Increase load in regions to see the impact on RA metrics
+# Make load in all regions in rts_gmlc 2 times the original load for meaningful results
+for i in 1:length(rts_gmlc.regions.names)
+    rts_gmlc.regions.load[i, :] = 2 * rts_gmlc.regions.load[i, :]
+end
+
+monte_carlo_specs = PRAS.SequentialMonteCarlo(threaded = true, seed = 1, samples = 10)
+shortfall, = PRAS.assess(
+    rts_gmlc,
+    monte_carlo_specs,
+    PRAS.Shortfall(),
+)
+
+more_load_seed_1_eue = PRAS.EUE(shortfall)
+more_load_seed_1_neue = PRAS.NEUE(shortfall)
+more_load_seed_1_lole = PRAS.LOLE(shortfall)
+
+# Step 8: Change seed and perform RA analysis again
+monte_carlo_specs = PRAS.SequentialMonteCarlo(threaded = true, seed = 3, samples = 10)
+shortfall, = PRAS.assess(
+    rts_gmlc,
+    monte_carlo_specs,
+    PRAS.Shortfall(),
+)
+
+more_load_seed_1_eue = PRAS.EUE(shortfall)
+more_load_seed_1_neue = PRAS.NEUE(shortfall)
+more_load_seed_1_lole = PRAS.LOLE(shortfall)
+
+# Step 9: Affect of seed when statistically significant samples are used
+monte_carlo_specs = PRAS.SequentialMonteCarlo(threaded = true, seed = 3, samples = 100000)
+shortfall, = PRAS.assess(
+    rts_gmlc,
+    monte_carlo_specs,
+    PRAS.Shortfall(),
+)
+more_load_seed_3_eue = PRAS.EUE(shortfall)
+more_load_seed_3_neue = PRAS.NEUE(shortfall)
+more_load_seed_3_lole = PRAS.LOLE(shortfall)
+
+#=
+julia> more_load_seed_3_eue = PRAS.EUE(shortfall)
+EUE = 4332800±400 MWh/8784h
+
+julia> more_load_seed_3_neue = PRAS.NEUE(shortfall)
+NEUE = 57531±5 ppm
+
+julia> more_load_seed_3_lole = PRAS.LOLE(shortfall)
+LOLE = 2262.3±0.1 event-h/8784h
+=#
+
+monte_carlo_specs = PRAS.SequentialMonteCarlo(threaded = true, seed = 1, samples = 100000)
+shortfall, = PRAS.assess(
+    rts_gmlc,
+    monte_carlo_specs,
+    PRAS.Shortfall(),
+)
+more_load_seed_1_eue = PRAS.EUE(shortfall)
+more_load_seed_1_neue = PRAS.NEUE(shortfall)
+more_load_seed_1_lole = PRAS.LOLE(shortfall)
+
+#=
+julia> more_load_seed_1_eue = PRAS.EUE(shortfall)
+EUE = 4332800±400 MWh/8784h
+
+julia> more_load_seed_1_neue = PRAS.NEUE(shortfall)
+NEUE = 57531±5 ppm
+
+julia> more_load_seed_1_lole = PRAS.LOLE(shortfall)
+LOLE = 2262.3±0.1 event-h/8784h
+=#
+
+# Step 10: Explore ResultSpec available in PRAS & Save shortfall results
+shortfall
+
+?PRAS.saveshortfall
+PRAS.saveshortfall(shortfall, rts_gmlc, "rts_shortfall_results")
+
+# Other ResultSpec can be found by exploring PRASCore documentation
+?PRAS.Results
+subtypes(PRAS.Results.ResultSpec)
+
+
 
 
