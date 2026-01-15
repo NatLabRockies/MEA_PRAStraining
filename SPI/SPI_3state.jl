@@ -38,6 +38,26 @@ end
 # Step 1: Create PRAS model from PowerSystems system
 md_pras_sys = SPI.generate_pras_system(md_psy, Area) # Uses the default RATemplate
 
+# Compare PRAS vs PSY sys load
+maximum(md_pras_sys.regions.load)
+maximum(sum(stack(get_time_series_values.(SingleTimeSeries,get_components(StaticLoad,md_psy),"max_active_power")),dims=2))
+
+# Compare PRAS vs PSY sys thermal generators
+maximum(sum(md_pras_sys.generators[findall(md_pras_sys.generators.categories .∉ Ref(["Hydro","PVe","WT"]))].capacity,dims=1))
+sum(get_max_active_power.(get_components(ThermalGen,md_psy)))
+
+# Compare PRAS vs PSY sys Solar/Wind generators
+maximum(sum(md_pras_sys.generators[findall(
+    md_pras_sys.generators.categories .∈ Ref(["PVe"]))].capacity,dims=1))
+maximum(sum(md_pras_sys.generators[findall(
+    md_pras_sys.generators.categories .∈ Ref(["WT"]))].capacity,dims=1))
+maximum(sum(stack(get_time_series_values.(SingleTimeSeries,get_components(RenewableNonDispatch,md_psy),"max_active_power")),dims=2))
+maximum(sum(stack(get_time_series_values.(SingleTimeSeries,get_components(RenewableDispatch,md_psy),"max_active_power")),dims=2))
+
+# Compare PRAS vs PSY sys Hydro generators
+maximum(sum(md_pras_sys.generators[findall(md_pras_sys.generators.categories .∈ Ref(["Hydro"]))].capacity,dims=1))
+maximum(sum(stack(get_time_series_values.(SingleTimeSeries,get_components(HydroDispatch,md_psy),"max_active_power")),dims=2))
+
 # Step 2: Explore default RATemplate
 default_ra_template = SPI.DEFAULT_TEMPLATE
 default_device_models = default_ra_template.device_models
