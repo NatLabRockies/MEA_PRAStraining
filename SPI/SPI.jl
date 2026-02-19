@@ -41,7 +41,7 @@ show_systems(SPISystems)
 # The first system is the RTS Day-ahead system that contains hourly time
 # series data and static outage.
 
-sys_da = PSCB.build_system(SPISystems, "RTS_GMLC_Hourly with Static Outage Data")
+sys_da = PSCB.build_system(SPISystems, "RTS_GMLC_Hourly with Static Outage Data");
 
 
 # Step 5: Explore the system to check if ForcedOuatge data is attached to the 
@@ -96,3 +96,34 @@ shortfall, = PRASCore.assess(
     monte_carlo_specs,
     PRASCore.Shortfall(),
 )
+
+
+# Adding a new generator
+function clone_gen(gen::ThermalStandard, new_name::String, bus_num::Int, sys::System)
+    return ThermalStandard(
+        name              = new_name,
+        available         = get_available(gen),
+        status            = get_status(gen),
+        bus               = get_bus(sys, bus_num),
+        active_power      = get_active_power(gen),
+        reactive_power    = get_reactive_power(gen),
+        rating            = get_rating(gen),
+        active_power_limits = get_active_power_limits(gen),
+        reactive_power_limits = get_reactive_power_limits(gen),
+        ramp_limits       = get_ramp_limits(gen),
+        operation_cost    = deepcopy(get_operation_cost(gen)), 
+        base_power        = get_base_power(gen),
+        time_limits       = get_time_limits(gen), 
+        prime_mover_type  = get_prime_mover_type(gen),
+        fuel              = get_fuel(gen),
+        time_at_status    = get_time_at_status(gen)
+    )
+end
+
+new_gen = clone_gen(th_gen, "NewGen", 322, sys_da)
+add_component!(sys_da, new_gen)
+
+
+
+pras_sys_new = SPI.generate_pras_system(sys_da, Area) # Uses the default RATemplate
+

@@ -42,6 +42,24 @@ rts_gmlc_modified.generators.capacity[1,:] .*= 1.5  # Increase capacity of first
 # This operation is not allowed.
 rts_gmlc.generators = rts_gmlc_modified.generators
 
+# Adding a new 500 MW Gas CC generator to Region 3
+rts_gmlc_copy = deepcopy(rts_gmlc)
+
+num_timesteps = size(rts_gmlc_copy.generators.capacity, 2)
+new_gen_capacity = vcat(rts_gmlc_copy.generators.capacity, fill(500, 1, num_timesteps))
+new_gen_cats = rts_gmlc_copy.generators.categories
+append!(new_gen_cats, ["Gas CC"])
+new_gen_names = rts_gmlc_copy.generators.names
+append!(new_gen_names, ["New_CC_Generator"])
+new_λ = vcat(rts_gmlc_copy.generators.λ, zeros(Float64, num_timesteps)')
+new_μ = vcat(rts_gmlc_copy.generators.μ, ones(Float64, num_timesteps)')
+
+new_generators = PRAS.Generators{num_timesteps, 1, PRAS.Hour, PRAS.MW}(new_gen_names, new_gen_cats, new_gen_capacity, new_λ, new_μ)
+rts_gmlc.region_gen_idxs[3] = range(rts_gmlc.region_gen_idxs[3][1], length=length(rts_gmlc.region_gen_idxs[3])+1)
+
+
+new_pras_system = PRAS.SystemModel(rts_gmlc.regions, rts_gmlc.interfaces, new_generators,rts_gmlc.region_gen_idxs, rts_gmlc.storages, rts_gmlc.region_stor_idxs,
+                                   rts_gmlc.generatorstorages,rts_gmlc.region_genstor_idxs,rts_gmlc.lines,rts_gmlc.interface_line_idxs,rts_gmlc.timestamps);
 
 # Step 5: Perform RA analysis using PRAS
 # Define MonteCarlo specifications
