@@ -112,56 +112,80 @@ shortfall, = PRAS.assess(
     PRAS.Shortfall(),
 )
 
-more_load_seed_1_eue = PRAS.EUE(shortfall)
-more_load_seed_1_neue = PRAS.NEUE(shortfall)
-more_load_seed_1_lole = PRAS.LOLE(shortfall)
-
-# Step 9: Affect of seed when statistically significant samples are used
-monte_carlo_specs = PRAS.SequentialMonteCarlo(threaded = true, seed = 3, samples = 100000)
-shortfall, = PRAS.assess(
-    rts_gmlc,
-    monte_carlo_specs,
-    PRAS.Shortfall(),
-)
 more_load_seed_3_eue = PRAS.EUE(shortfall)
 more_load_seed_3_neue = PRAS.NEUE(shortfall)
 more_load_seed_3_lole = PRAS.LOLE(shortfall)
 
-#=
-julia> more_load_seed_3_eue = PRAS.EUE(shortfall)
-EUE = 4332800±400 MWh/8784h
-
-julia> more_load_seed_3_neue = PRAS.NEUE(shortfall)
-NEUE = 57531±5 ppm
-
-julia> more_load_seed_3_lole = PRAS.LOLE(shortfall)
-LOLE = 2262.3±0.1 event-h/8784h
-=#
-
-monte_carlo_specs = PRAS.SequentialMonteCarlo(threaded = true, seed = 1, samples = 100000)
+# Step 9: Affect of seed when statistically significant samples are used
+monte_carlo_specs = PRAS.SequentialMonteCarlo(threaded = true, seed = 3, samples = 100000);
 shortfall, = PRAS.assess(
     rts_gmlc,
     monte_carlo_specs,
     PRAS.Shortfall(),
-)
-more_load_seed_1_eue = PRAS.EUE(shortfall)
-more_load_seed_1_neue = PRAS.NEUE(shortfall)
-more_load_seed_1_lole = PRAS.LOLE(shortfall)
+);
+more_load_more_samples_seed_3_eue = PRAS.EUE(shortfall)
+more_load_more_samples_seed_3_neue = PRAS.NEUE(shortfall)
+more_load_more_samples_seed_3_lole = PRAS.LOLE(shortfall)
 
 #=
-julia> more_load_seed_1_eue = PRAS.EUE(shortfall)
+julia> more_load_more_samples_seed_3_eue = PRAS.EUE(shortfall)
 EUE = 4332800±400 MWh/8784h
 
-julia> more_load_seed_1_neue = PRAS.NEUE(shortfall)
+julia> more_load_more_samples_seed_3_neue = PRAS.NEUE(shortfall)
 NEUE = 57531±5 ppm
 
-julia> more_load_seed_1_lole = PRAS.LOLE(shortfall)
+julia> more_load_more_samples_seed_3_lole = PRAS.LOLE(shortfall)
+LOLE = 2262.3±0.1 event-h/8784h
+=#
+
+monte_carlo_specs = PRAS.SequentialMonteCarlo(threaded = true, seed = 1, samples = 100000);
+@time shortfall, = PRAS.assess(
+    rts_gmlc,
+    monte_carlo_specs,
+    PRAS.Shortfall(),
+);
+more_load_more_samples_seed_1_eue = PRAS.EUE(shortfall)
+more_load_more_samples_seed_1_neue = PRAS.NEUE(shortfall)
+more_load_more_samples_seed_1_lole = PRAS.LOLE(shortfall)
+
+#=
+julia> more_load_more_samples_seed_1_eue = PRAS.EUE(shortfall)
+EUE = 4332800±400 MWh/8784h
+
+julia> more_load_more_samples_seed_1_neue = PRAS.NEUE(shortfall)
+NEUE = 57531±5 ppm
+
+julia> more_load_more_samples_seed_1_lole = PRAS.LOLE(shortfall)
 LOLE = 2262.3±0.1 event-h/8784h
 =#
 
 # Step 10: Explore ResultSpec available in PRAS & Save shortfall results
 shortfall
 
+test_timestamp = collect(shortfall.timestamps)[354]
+# Mean and SD of USE in Region "1" at a timestamp can be accessed as follows
+shortfall["1", test_timestamp]
+
+
+# System-wide risk metrics
+eue = PRAS.EUE(shortfall)
+lole = PRAS.LOLE(shortfall)
+neue = PRAS.NEUE(shortfall)
+
+# Regional risk metrics
+regional_eue = PRAS.EUE(shortfall, "1")
+regional_lole = PRAS.LOLE(shortfall, "1")
+regional_neue = PRAS.NEUE(shortfall, "1")
+
+# Period-specific risk metrics
+period_eue = PRAS.EUE(shortfall, test_timestamp)
+period_lolp = PRAS.LOLE(shortfall, test_timestamp)
+
+# Region- and period-specific risk metrics
+period_eue = PRAS.EUE(shortfall, "1", test_timestamp)
+period_lolp = PRAS.LOLE(shortfall, "1", test_timestamp)
+
+# Save Shortfall Result
 ?PRAS.saveshortfall
 PRAS.saveshortfall(shortfall, rts_gmlc, "rts_shortfall_results")
 
@@ -170,5 +194,8 @@ PRAS.saveshortfall(shortfall, rts_gmlc, "rts_shortfall_results")
 subtypes(PRAS.Results.ResultSpec)
 
 
+# Serializing and Deserializing PRAS SystemModel
+PRAS.savemodel(rts_gmlc, joinpath(@__DIR__, "rts_da.pras"), verbose = true, compression_level = 9)
+pras_sys_from_disk = PRAS.SystemModel(joinpath(@__DIR__, "rts_da.pras"))
 
-
+rts_gmlc == pras_sys_from_disk # true

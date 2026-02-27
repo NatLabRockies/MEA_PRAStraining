@@ -37,7 +37,11 @@ pras_sys_lz = SPI.generate_pras_system(sys_da, PSY.LoadZone)
 # Step 1: Load RTS_GMLC DA system with static outage data
 sys_da = PSCB.build_system(SPISystems, "RTS_GMLC_Hourly with Static Outage Data");
 
-# Step 2: Define a RATemplate with device model defined for Thermal and RenewableGens
+# Step 2: Explore default RATemplate
+default_ra_template = SPI.DEFAULT_TEMPLATE
+default_device_models = default_ra_template.device_models
+
+# Step 3: Define a RATemplate with device model defined for Thermal and RenewableGens
 device_models = [
     SPI.DeviceRAModel(PSY.Line, LinePRAS),
     SPI.DeviceRAModel(PSY.MonitoredLine, LinePRAS),
@@ -51,7 +55,7 @@ template = SPI.RATemplate(PSY.Area, device_models)
 
 pras_sys_with_only_thermal_renewable_gens = SPI.generate_pras_system(sys_da, template)
 
-# Step 3: Define a RATemplate with device model defined for Thermal and lumping all RenewableGens in an AggregationTopology
+# Step 4: Define a RATemplate with device model defined for Thermal and lumping all RenewableGens in an AggregationTopology
 device_models = [
     SPI.DeviceRAModel(PSY.Line, LinePRAS),
     SPI.DeviceRAModel(PSY.MonitoredLine, LinePRAS),
@@ -65,7 +69,7 @@ template = SPI.RATemplate(PSY.Area, device_models)
 
 pras_sys_with_only_thermal_lumped_renewable_gens = SPI.generate_pras_system(sys_da, template)
 
-# Step 4: Define a RATemplate with device model defined for all types in RTS_GMLC and add default outage data to BESS.
+# Step 5: Define a RATemplate with device model defined for all types in RTS_GMLC and add default outage data to BESS.
 device_models = [
     DeviceRAModel(PSY.Line, LinePRAS),
     DeviceRAModel(PSY.MonitoredLine, LinePRAS),
