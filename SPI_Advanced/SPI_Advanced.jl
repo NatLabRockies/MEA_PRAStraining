@@ -18,18 +18,11 @@ show_systems(SPISystems)
 
 sys_da = PSCB.build_system(PSISystems, "RTS_GMLC_DA_sys");
 
-# Explore the system to check if ForcedOuatge data is attached to the 
-# component. 
-th_gen = first(get_components(ThermalGen, sys_da))
-
-th_transition_data = PSY.get_supplemental_attributes(GeometricDistributionForcedOutage, th_gen)
-PSY.get_supplemental_attributes(PSY.GeometricDistributionForcedOutage, sys_da)
-
 # Generate PRAS System using SiennaPRASInterface with default outage data with Area as the aggregation level
-pras_sys = SPI.generate_pras_system(sys_da, PSY.Area)
+pras_sys = SPI.generate_pras_system(sys_da, PSY.Area);
 
 # Generate PRAS System using SiennaPRASInterface with default outage dataLoadZone as the aggregation level
-pras_sys_lz = SPI.generate_pras_system(sys_da, PSY.LoadZone)
+pras_sys_lz = SPI.generate_pras_system(sys_da, PSY.LoadZone);
 
 # ----------------------------------------------
 # Part - 2: Explore SiennaPRASInterface Capabilities

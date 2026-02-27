@@ -49,8 +49,12 @@ sys_da = PSCB.build_system(SPISystems, "RTS_GMLC_Hourly with Static Outage Data"
 th_gen = first(get_components(ThermalGen, sys_da))
 
 th_transition_data = first(PSY.get_supplemental_attributes(GeometricDistributionForcedOutage, th_gen))
-get_mean_time_to_recovery(th_transition_data)  # in hours
-get_outage_transition_probability(th_transition_data)  # per unit
+MTTR = get_mean_time_to_recovery(th_transition_data)  # in hours
+λ = get_outage_transition_probability(th_transition_data)  # per unit
+μ = 1/MTTR  # per hour
+# λ=(μ * for_gen) / (1 - for_gen)
+# FOR = λ / (λ + μ)
+FOR = λ / (λ + μ)
 
 # ----------------------------------------------
 # Part - 2: Using SiennaPRASInterface
@@ -63,11 +67,7 @@ end
 # Step 1: Create PRAS model from PowerSystems system
 pras_sys = SPI.generate_pras_system(sys_da, Area) # Uses the default RATemplate
 
-# Step 2: Explore default RATemplate
-default_ra_template = SPI.DEFAULT_TEMPLATE
-default_device_models = default_ra_template.device_models
-
-# Step 3: Perform Resource Adequacy analysis using SPI wrapper to PRAS and PRAS System generated from PowerSystems system
+# Step 2: Perform Resource Adequacy analysis using SPI wrapper to PRAS and PRAS System generated from PowerSystems system
 monte_carlo_specs = SPI.SequentialMonteCarlo(threaded = false, seed = 1, samples = 10)
 
 shortfall, = SPI.assess(
@@ -76,7 +76,7 @@ shortfall, = SPI.assess(
     SPI.Shortfall(),
 )
 
-# Step 4: Perform Resource Adequacy analysis using SPI wrapper to PRAS and PowerSystems system
+# Step 3: Perform Resource Adequacy analysis using SPI wrapper to PRAS and PowerSystems system
 
 shortfall, = SPI.assess(
     sys_da,
@@ -85,7 +85,7 @@ shortfall, = SPI.assess(
     SPI.Shortfall(),
 )
 
-# Step 5: Export PRAS SystemModel (serialize), read from disk (deserialize) and perform RA analysis using PRASCore
+# Step 4: Export PRAS SystemModel (serialize), read from disk (deserialize) and perform RA analysis using PRASCore
 PRASFiles.savemodel(pras_sys, joinpath(dirname(@__DIR__), "rts_da.pras"), verbose = true, compression_level = 9)
 
 pras_sys_from_disk = PRASFiles.SystemModel(joinpath(dirname(@__DIR__), "rts_da.pras"))
@@ -98,7 +98,7 @@ shortfall, = PRASCore.assess(
 )
 
 
-# Adding a new generator
+# Adding a new generator using SiennaPRASInterface
 function clone_gen(gen::ThermalStandard, new_name::String, bus_num::Int, sys::System)
     return ThermalStandard(
         name              = new_name,
@@ -123,7 +123,22 @@ end
 new_gen = clone_gen(th_gen, "NewGen", 322, sys_da)
 add_component!(sys_da, new_gen)
 
-
-
 pras_sys_new = SPI.generate_pras_system(sys_da, Area) # Uses the default RATemplate
 
+# Remove outage data and demonstrate how SiennaPRASInterface adds default outage data
+# Not recommended
+PSY.remove_supplemental_attributes!(PSY.GeometricDistributionForcedOutage, sys_da);
+outage_gens = PSY.get_components(
+    x -> PSY.has_supplemental_attributes(x, PSY.GeometricDistributionForcedOutage),
+    PSY.Generator,
+    sys_da,
+)
+
+for gen in collect(outage_gens)
+    supp_attr= first(PSY.get_supplemental_attributes(PSY.GeometricDistributionForcedOutage,gen))
+    PSY.remove_supplemental_attribute!(sys_da,gen, supp_attr)
+end
+
+PSY.get_supplemental_attributes(PSY.GeometricDistributionForcedOutage, sys_da)
+
+pras_sys = SPI.generate_pras_system(sys_da, Area) # Uses the default RATemplate
