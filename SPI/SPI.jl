@@ -123,7 +123,7 @@ end
 new_gen = clone_gen(th_gen, "NewGen", 322, sys_da)
 add_component!(sys_da, new_gen)
 
-pras_sys_new = SPI.generate_pras_system(sys_da, Area) # Uses the default RATemplate
+pras_sys_new = SPI.generate_pras_system(sys_da, Area); # Uses the default RATemplate
 
 # Remove outage data and demonstrate how SiennaPRASInterface adds default outage data
 # Not recommended

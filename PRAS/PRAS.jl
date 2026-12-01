@@ -94,10 +94,11 @@ for i in 1:length(rts_gmlc.regions.names)
 end
 
 monte_carlo_specs = PRAS.SequentialMonteCarlo(threaded = true, seed = 1, samples = 10)
-shortfall, = PRAS.assess(
+shortfall,stor_SoC, = PRAS.assess(
     rts_gmlc,
     monte_carlo_specs,
     PRAS.Shortfall(),
+    PRAS.StorageEnergy()
 )
 
 more_load_seed_1_eue = PRAS.EUE(shortfall)
